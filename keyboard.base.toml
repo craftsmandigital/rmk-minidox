@@ -1,0 +1,380 @@
+# =====================================================================
+# Dactyl Minidox (split RP2040 / Raspberry Pi Pico, norsk oppsett)
+# RMK v0.9 - ren keyboard.toml uten Rust-programmering
+# =====================================================================
+
+[keyboard]
+name = "Dactyl Minidox"
+product_name = "Dactyl Minidox"
+manufacturer = "craftsmandigital"
+vendor_id = 0x4c4b
+product_id = 0x4643
+chip = "rp2040"
+
+# Vial og Rynk er avslått. (Cargo.toml må matche dette.)
+[host]
+vial_enabled = false
+rynk_enabled = false
+
+[storage]
+enabled = false
+
+# CapsLock-indikator: Innebygd LED på vanlig Raspberry Pi Pico (PIN_25).
+[light]
+capslock = { pin = "PIN_25", low_active = false }
+
+# Kablet split mellom halvdelene (vi bruker [split], IKKE [matrix])
+[split]
+connection = "serial"
+
+# --- VENSTRE HALVDEL (Central / USB mot PC) ---
+[split.central]
+rows = 4
+cols = 5
+row_offset = 0
+col_offset = 0
+serial = [
+    { instance = "PIO0", tx_pin = "PIN_1", rx_pin = "PIN_1" },
+]
+
+[split.central.matrix]
+matrix_type = "normal"
+row_pins = ["PIN_6", "PIN_7", "PIN_8", "PIN_9"]
+col_pins = ["PIN_2", "PIN_3", "PIN_4", "PIN_5", "PIN_28"]
+bootmagic = [0, 0] # hold Q mens du plugger i USB -> RPI-RP2 flashmodus
+
+# --- HØYRE HALVDEL (Peripheral / TRRS mot venstre) ---
+[[split.peripheral]]
+rows = 4
+cols = 5
+row_offset = 0
+col_offset = 5
+serial = [
+    { instance = "PIO0", tx_pin = "PIN_1", rx_pin = "PIN_1" },
+]
+
+[split.peripheral.matrix]
+matrix_type = "normal"
+row_pins = ["PIN_6", "PIN_7", "PIN_8", "PIN_9"]
+col_pins = ["PIN_2", "PIN_3", "PIN_4", "PIN_5", "PIN_28"]
+
+
+# =====================================================================
+# FYSISK MATRISEKART (36 taster: 10 + 10 + 10 + 6)
+# =====================================================================
+# Ingen kommentarer inne i """...""".
+[layout]
+rows = 4
+cols = 10
+map = """
+(0,0,L) (0,1,L) (0,2,L) (0,3,L) (0,4,L) [1] (0,5,R) (0,6,R) (0,7,R) (0,8,R) (0,9,R)
+(1,0,L) (1,1,L) (1,2,L) (1,3,L) (1,4,L) [1] (1,5,R) (1,6,R) (1,7,R) (1,8,R) (1,9,R)
+(2,0,L) (2,1,L) (2,2,L) (2,3,L) (2,4,L) [1] (2,5,R) (2,6,R) (2,7,R) (2,8,R) (2,9,R)
+[2]             (3,2,L) (3,3,L) (3,4,L) [1] (3,5,R) (3,6,R) (3,7,R)
+"""
+
+
+# =====================================================================
+# ALIASER (virker kun i keys-blokkene, ikke i combo/fork)
+# =====================================================================
+[aliases]
+# --- Modifikatorer / spesialtaster ---
+SHF = "OSM(LShift)"
+CTL = "OSM(LCtrl)"
+ALT = "OSM(LAlt)"
+SUP = "OSM(LGui)"
+RPT = "Repeat"
+
+# --- Norske bokstaver ---
+NO_OE = "Semicolon"              # ø / Ø
+NO_AA = "LeftBracket"            # å / Å
+NO_AE = "Quote"                  # æ / Æ
+
+# --- Direkte symboler ---
+NO_PLUS = "Minus"                # +
+NO_MINS = "Slash"                # -
+NO_QUOT = "Backslash"            # '
+NO_PIPE = "Grave"                # |
+NO_LABK = "NonusBackslash"       # <
+
+# --- Shift-symboler ---
+NO_EXLM = "WM(Kc1, LShift)"             # !
+NO_DQUO = "WM(Kc2, LShift)"             # "
+NO_HASH = "WM(Kc3, LShift)"             # #
+NO_PERC = "WM(Kc5, LShift)"             # %
+NO_SLSH = "WM(Kc7, LShift)"             # /
+NO_LPRN = "WM(Kc8, LShift)"             # (
+NO_RPRN = "WM(Kc9, LShift)"             # )
+NO_EQL  = "WM(Kc0, LShift)"             # =
+NO_ASTR = "WM(Backslash, LShift)"       # *
+NO_RABK = "WM(NonusBackslash, LShift)"  # >
+NO_COLN = "WM(Dot, LShift)"             # :
+
+# --- AltGr-symboler (RAlt) ---
+NO_AT   = "WM(Kc2, RAlt)"        # @
+NO_DLR  = "WM(Kc4, RAlt)"        # $
+NO_LCBR = "WM(Kc7, RAlt)"        # {
+NO_LBRC = "WM(Kc8, RAlt)"        # [
+NO_RBRC = "WM(Kc9, RAlt)"        # ]
+NO_RCBR = "WM(Kc0, RAlt)"        # }
+
+# --- Døde taster gjort "levende" via makroer ---
+NO_GRV  = "Macro(0)"             # ` (dead_grave + Space)
+NO_TILD = "Macro(2)"             # ~ (dead_tilde + Space)
+
+# --- Nav / redigering / vinduer (Fedora / GNOME) ---
+SEL_ALL = "WM(A, LCtrl)"
+CUT     = "WM(X, LCtrl)"
+COPY    = "WM(C, LCtrl)"
+PASTE   = "WM(V, LCtrl)"              # SHIFT+PASTE -> lim inn uten formatering
+PASTE_Z = "WM(B, LShift|LCtrl|LAlt)"  # Clipboard manager Zoxide filepath paste
+PASTE_M = "WM(G, LCtrl)"              # Clipboard manager
+COPY_X = "WM(T, LShift|LGui)"        # Text extractor from gui
+UNDO    = "WM(Z, LCtrl)"              # SHIFT+UNDO -> Redo
+RCLICK  = "WM(F10, LShift)"           # Kontekstmeny i GNOME
+CLS_WIN = "WM(F4, LAlt)"              # Lukk vindu (Alt+F4)
+
+# --- Passord-makroer (ligger i secrets.toml, starter på [30]) ---
+PW_BANK1 = "Macro(30)"
+PW_MANAGER = "Macro(31)"
+PW_THEONE = "Macro(32)"
+PW_BANK2 = "Macro(33)"
+
+
+# =====================================================================
+# KEYMAP (5 lag x 36 taster)
+# =====================================================================
+[keymap]
+layers = 5
+
+# --- Lag 0: BASE (QWERTY) ---
+[[keymap.layer]]
+name = "base"
+keys = """
+Q         W         E         R         T            Y         U         I         O         P
+A         S         D         F         G            H         J         K         L         @NO_OE
+Z         X         C         V         B            N         M         @RPT      @NO_AA    @NO_AE
+                    OSL(nav)  Space     TD(0)        Enter     @SHF      TD(1)
+"""
+
+# --- Lag 1: SYM (Symboler) ---
+# SHIFT+parentes/fnutt = par med markør i midten.
+# SHIFT på + * - / ! : = & ^ _ \ ? ;
+[[keymap.layer]]
+name = "sym"
+keys = """
+@NO_PLUS  @NO_LCBR  @NO_LBRC  @NO_LPRN  @NO_ASTR     @NO_HASH  @NO_RPRN  @NO_RBRC  @NO_RCBR  @NO_PIPE
+@NO_MINS  @NO_EXLM  @NO_COLN  @NO_DQUO  @NO_SLSH     Comma     Dot       @CTL      @ALT      @SUP
+@NO_PERC  @NO_GRV   @NO_QUOT  @NO_LABK  @NO_EQL      @NO_DLR   @NO_RABK  @RPT      @NO_TILD  @NO_AT
+                    No        _         No           _         LShift         No
+"""
+
+# --- Lag 2: NUM (Tall / Matte + passord på U, I, O, M) ---
+[[keymap.layer]]
+name = "num"
+keys = """
+@NO_PLUS  Kc7       Kc8       Kc9       @NO_ASTR     Tab       @PW_BANK1     @PW_MANAGER     @PW_THEONE     @CLS_WIN
+@NO_MINS  Kc3       Kc2       Kc1       @NO_SLSH     Comma     Dot       @CTL      @ALT      @SUP
+@NO_PERC  Kc4       Kc5       Kc6       @NO_EQL      No        @PW_BANK2     @RPT      No        No
+                    Kc0       Space     No           _         _         OSL(fun)
+"""
+
+# --- Lag 3: FUN (F-taster; SHIFT + P = Bootloader, P alene = ingenting) ---
+[[keymap.layer]]
+name = "fun"
+keys = """
+No        F7        F8        F9        No           No        No        No        No        F24
+No        F3        F2        F1        No           No        No        @CTL      @ALT      @SUP
+No        F4        F5        F6        No           No        No        @RPT      No        No
+                    F10       F11       F12          _         _         No
+"""
+
+# --- Lag 4: NAV (Vim; SHIFT+BSP=DEL, SHIFT+UNDO=REDO, SHIFT+PASTE=PSU) ---
+[[keymap.layer]]
+name = "nav"
+keys = """
+No        @SEL_ALL  No        No        @COPY_X      Tab       PageDown  PageUp    No        No
+@SUP      @ALT      @CTL      @PASTE_M  @PASTE_Z     Left      Down      Up        Right     @UNDO
+No        @CUT      @COPY     @PASTE    No           Home      Backspace @RPT      End       @RCLICK
+                    No        _         No           _         _         No
+"""
+
+
+# =====================================================================
+# BEHAVIOR (One-Shot, Combos, Makroer og Forks)
+# =====================================================================
+[behavior.one_shot]
+timeout = "1500ms"
+
+[behavior.one_shot_modifiers]
+activate_on_keypress = true
+quick_release = false
+
+[behavior.combo]
+timeout = "45ms"
+prior_idle_time = "120ms"
+combos = [
+    # BASE-laget (layer = 0)
+    { actions = ["F", "D"],                output = "LGui",   layer = 0 }, # Super / GNOME Activities
+    { actions = ["Repeat", "LeftBracket"], output = "Escape", layer = 0 }, # RPT + Å -> Esc
+]
+
+
+# --- MORSE / TAP-HOLD (tapp = OSL, hold = MO for SYM og NUM) ---
+[behavior.morse]
+hold_on_other_press = true
+hold_timeout = "200ms"
+morses = [
+    { tap = "OSL(1)", hold = "MO(1)" }, # TD(0): SYM (lag 1)
+    { tap = "OSL(2)", hold = "MO(2)" }, # TD(1): NUM (lag 2)
+]
+
+# --- MAKROER (nummereres automatisk 0-29 her; secrets.toml starter på [30]) ---
+# RShift brukes i makroer som trigges via SHIFT-fork (pga. fork_keep_mask i RMK v0.9).
+
+# [0] ` (dead_grave + Space)
+[[behavior.macro.macros]]
+operations = [{ operation = "down", keycode = "LShift" }, { operation = "tap", keycode = "Equal" }, { operation = "up", keycode = "LShift" }, { operation = "tap", keycode = "Space" }]
+
+# [1] ^ (dead_circumflex + Space)
+[[behavior.macro.macros]]
+operations = [{ operation = "down", keycode = "RShift" }, { operation = "tap", keycode = "RightBracket" }, { operation = "up", keycode = "RShift" }, { operation = "tap", keycode = "Space" }]
+
+# [2] ~ (dead_tilde + Space)
+[[behavior.macro.macros]]
+operations = [{ operation = "down", keycode = "RAlt" }, { operation = "tap", keycode = "RightBracket" }, { operation = "up", keycode = "RAlt" }, { operation = "tap", keycode = "Space" }]
+
+# [3] () + markør i midten
+[[behavior.macro.macros]]
+operations = [{ operation = "down", keycode = "RShift" }, { operation = "tap", keycode = "Kc8" }, { operation = "tap", keycode = "Kc9" }, { operation = "up", keycode = "RShift" }, { operation = "tap", keycode = "Left" }]
+
+# [4] {} + markør i midten
+[[behavior.macro.macros]]
+operations = [{ operation = "down", keycode = "RAlt" }, { operation = "tap", keycode = "Kc7" }, { operation = "tap", keycode = "Kc0" }, { operation = "up", keycode = "RAlt" }, { operation = "tap", keycode = "Left" }]
+
+# [5] [] + markør i midten
+[[behavior.macro.macros]]
+operations = [{ operation = "down", keycode = "RAlt" }, { operation = "tap", keycode = "Kc8" }, { operation = "tap", keycode = "Kc9" }, { operation = "up", keycode = "RAlt" }, { operation = "tap", keycode = "Left" }]
+
+# [6] <> + markør i midten
+[[behavior.macro.macros]]
+operations = [{ operation = "tap", keycode = "NonusBackslash" }, { operation = "down", keycode = "RShift" }, { operation = "tap", keycode = "NonusBackslash" }, { operation = "up", keycode = "RShift" }, { operation = "tap", keycode = "Left" }]
+
+# [7] '' + markør i midten
+[[behavior.macro.macros]]
+operations = [{ operation = "tap", keycode = "Backslash" }, { operation = "tap", keycode = "Backslash" }, { operation = "tap", keycode = "Left" }]
+
+# [8] "" + markør i midten
+[[behavior.macro.macros]]
+operations = [{ operation = "down", keycode = "RShift" }, { operation = "tap", keycode = "Kc2" }, { operation = "tap", keycode = "Kc2" }, { operation = "up", keycode = "RShift" }, { operation = "tap", keycode = "Left" }]
+
+# [9] `` + markør i midten (to ganger dead_grave + Space)
+[[behavior.macro.macros]]
+operations = [
+    { operation = "down", keycode = "RShift" }, { operation = "tap", keycode = "Equal" }, { operation = "up", keycode = "RShift" }, { operation = "tap", keycode = "Space" },
+    { operation = "down", keycode = "RShift" }, { operation = "tap", keycode = "Equal" }, { operation = "up", keycode = "RShift" }, { operation = "tap", keycode = "Space" },
+    { operation = "tap", keycode = "Left" },
+]
+
+# --- Reserverte plasser [10]-[29] (erstatt disse når du legger til nye vanlige makroer) ---
+# [10]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [11]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [12]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [13]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [14]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [15]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [16]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [17]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [18]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [19]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [20]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [21]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [22]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [23]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [24]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [25]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [26]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [27]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [28]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+# [29]
+[[behavior.macro.macros]]
+operations = [{ operation = "delay", duration = "0ms" }]
+
+
+# --- FORKS (17 stk) ---
+[behavior.fork]
+forks = [
+    # SYM: par med markør i midten (parenteser og fnutter)
+    { trigger = "WM(Kc7, RAlt)",         negative_output = "WM(Kc7, RAlt)",         positive_output = "Macro(4)",          match_any = "LShift|RShift" }, # { -> {}
+    { trigger = "WM(Kc8, RAlt)",         negative_output = "WM(Kc8, RAlt)",         positive_output = "Macro(5)",          match_any = "LShift|RShift" }, # [ -> []
+    { trigger = "WM(Kc8, LShift)",       negative_output = "WM(Kc8, LShift)",       positive_output = "Macro(3)",          match_any = "LShift|RShift" }, # ( -> ()
+    { trigger = "NonusBackslash",        negative_output = "NonusBackslash",        positive_output = "Macro(6)",          match_any = "LShift|RShift" }, # < -> <>
+    { trigger = "WM(Kc2, LShift)",       negative_output = "WM(Kc2, LShift)",       positive_output = "Macro(8)",          match_any = "LShift|RShift" }, # " -> ""
+    { trigger = "Backslash",             negative_output = "Backslash",             positive_output = "Macro(7)",          match_any = "LShift|RShift" }, # ' -> ''
+    { trigger = "Macro(0)",              negative_output = "Macro(0)",              positive_output = "Macro(9)",          match_any = "LShift|RShift" }, # ` -> ``
+
+    # SYM: naturlige søstertegn (+, *, -, /, !, :)
+    { trigger = "Minus",                 negative_output = "Minus",                 positive_output = "WM(Kc6, LShift)",   match_any = "LShift|RShift" }, # + -> &
+    { trigger = "WM(Backslash, LShift)", negative_output = "WM(Backslash, LShift)", positive_output = "Macro(1)",          match_any = "LShift|RShift" }, # * -> ^
+    { trigger = "Slash",                 negative_output = "Slash",                 positive_output = "WM(Slash, LShift)", match_any = "LShift|RShift" }, # - -> _
+    { trigger = "WM(Kc7, LShift)",       negative_output = "WM(Kc7, LShift)",       positive_output = "Equal",             match_any = "LShift|RShift" }, # / -> \
+    { trigger = "WM(Kc1, LShift)",       negative_output = "WM(Kc1, LShift)",       positive_output = "WM(Minus, LShift)", match_any = "LShift|RShift" }, # ! -> ?
+    { trigger = "WM(Dot, LShift)",       negative_output = "WM(Dot, LShift)",       positive_output = "WM(Comma, LShift)", match_any = "LShift|RShift" }, # : -> ;
+
+    # NAV: SHIFT + Backspace -> Delete
+    { trigger = "Backspace",             negative_output = "Backspace",             positive_output = "Delete",            match_any = "LShift|RShift" },
+
+    # FUN: SHIFT + P (F24) -> Bootloader (P alene gjør ingenting)
+    { trigger = "F24",                   negative_output = "No",                    positive_output = "Bootloader",        match_any = "LShift|RShift" },
+
+    # Alle lag: Repeat med SHIFT -> CapsWordToggle, med CTRL -> CapsLock
+    { trigger = "Repeat",                negative_output = "Repeat",                positive_output = "CapsWordToggle",    match_any = "LShift|RShift", bindable = true },
+    { trigger = "Repeat",                negative_output = "Repeat",                positive_output = "CapsLock",          match_any = "LCtrl|RCtrl" },
+]
+
+
+# =====================================================================
+# RMK INTERNE GRENSER (RMK v0.9)
+# =====================================================================
+[rmk]
+combo_max_num = 32
+fork_max_num = 32
+macro_space_size = 512

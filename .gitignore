@@ -7,3 +7,6 @@ target
 *.bak
 
 .DS_Store
+
+secrets.toml
+keyboard.toml
