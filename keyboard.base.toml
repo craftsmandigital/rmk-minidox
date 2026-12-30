@@ -217,6 +217,7 @@ combos = [
     # BASE-laget (layer = 0)
     { actions = ["F", "D"],                output = "LGui",   layer = 0 }, # Super / GNOME Activities
     { actions = ["Repeat", "LeftBracket"], output = "Escape", layer = 0 }, # RPT + Å -> Esc
+    { actions = ["N", "M"],                output = "WM(I, LShift|LCtrl|LAlt)", layer = 0 }, # STT: talegjenkjenning (Shift+Ctrl+Alt+I)
 ]
 
 
@@ -356,8 +357,8 @@ forks = [
     { trigger = "WM(Backslash, LShift)", negative_output = "WM(Backslash, LShift)", positive_output = "Macro(1)",          match_any = "LShift|RShift" }, # * -> ^
     { trigger = "Slash",                 negative_output = "Slash",                 positive_output = "WM(Slash, LShift)", match_any = "LShift|RShift" }, # - -> _
     { trigger = "WM(Kc7, LShift)",       negative_output = "WM(Kc7, LShift)",       positive_output = "Equal",             match_any = "LShift|RShift" }, # / -> \
-    { trigger = "WM(Kc1, LShift)",       negative_output = "WM(Kc1, LShift)",       positive_output = "WM(Minus, LShift)", match_any = "LShift|RShift" }, # ! -> ?
-    { trigger = "WM(Dot, LShift)",       negative_output = "WM(Dot, LShift)",       positive_output = "WM(Comma, LShift)", match_any = "LShift|RShift" }, # : -> ;
+    { trigger = "WM(Kc1, LShift)",       negative_output = "WM(Minus, LShift)",     positive_output = "WM(Kc1, LShift)",   match_any = "LShift|RShift" }, # ? -> !
+
 
     # NAV: SHIFT + Backspace -> Delete
     { trigger = "Backspace",             negative_output = "Backspace",             positive_output = "Delete",            match_any = "LShift|RShift" },
