@@ -217,9 +217,10 @@ combos = [
     # BASE-laget (layer = 0)
     { actions = ["F", "D"],                output = "LGui",   layer = 0 }, # Super / GNOME Activities
     { actions = ["Repeat", "LeftBracket"], output = "Escape", layer = 0 }, # RPT + Å -> Esc
-    { actions = ["N", "M"],                output = "WM(I, LShift|LCtrl|LAlt)", layer = 0 }, # STT: talegjenkjenning (Shift+Ctrl+Alt+I)
+    { actions = ["N", "M"],                output = "WM(O, LShift|LCtrl|LAlt)", layer = 0 }, # STT: talegjenkjenning (Shift+Ctrl+Alt+I)
+    { actions = ["V", "B"],                output = "WM(S, LShift|LCtrl|LAlt)", layer = 0 }, # STT: talegjenkjenning (Shift+Ctrl+Alt+I)
+    { actions = ["C", "V", "B"],           output = "WM(Kc1, LShift|LCtrl|LAlt)", layer = 0 }, # Shift+Ctrl+Alt+1
 ]
-
 
 # --- MORSE / TAP-HOLD (tapp = OSL, hold = MO for SYM og NUM) ---
 [behavior.morse]
